@@ -1,9 +1,12 @@
-from django.core.management.base import BaseCommand
-from faker import Faker
-from todo.models import Task
-from accounts.models import CustomUserModel as User ,Profile
+
 import random
 from datetime import datetime
+
+from django.core.management.base import BaseCommand
+from faker import Faker
+
+from accounts.models import CustomUserModel as User, Profile
+from todo.models import Task
 
 
 class Command(BaseCommand):
@@ -13,12 +16,13 @@ class Command(BaseCommand):
         super(Command, self).__init__(*args, **kwargs)
         self.fake = Faker()
 
-
     def handle(self, *args, **options):
-        user = User.objects.create_user(email=self.fake.email(), 
-                                        username=self.fake.unique.user_name(),
-                                        password="usr/@1234567"
-                                        )
+        user = User.objects.create_user(
+            email=self.fake.email(),
+            username=self.fake.unique.user_name(),
+            password="usr/@1234567"
+        )
+
         profile = Profile.objects.get(user=user)
         profile.first_name = self.fake.first_name()
         profile.last_name = self.fake.last_name()
@@ -27,8 +31,8 @@ class Command(BaseCommand):
 
         for _ in range(5):
             Task.objects.create(
-                user = user,
+                user=user,
                 title=' '.join(self.fake.words(nb=3, unique=True)),
-                is_completed = random.choice([True,False]),
-                updated_date = datetime.now()
+                is_completed=random.choice([True, False]),
+                updated_date=datetime.now()
             )
