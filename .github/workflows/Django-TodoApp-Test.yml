@@ -25,6 +25,7 @@ jobs:
         if: always()
         run: docker compose down
 
+
   deploy:
     needs: build
     runs-on: ubuntu-latest
@@ -34,5 +35,12 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Build Staging Environment
-        run: docker compose -f docker-compose-stage.yml build
+      - name: Build and Run Staging
+        run: docker compose -f docker-compose-stage.yml up -d --build
+
+      - name: Check Staging Containers
+        run: docker compose -f docker-compose-stage.yml ps
+
+      - name: Stop Staging Containers
+        if: always()
+        run: docker compose -f docker-compose-stage.yml down
