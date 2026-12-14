@@ -1,5 +1,3 @@
-version: "3.12"
-
 services:
   backend:
     build: .
@@ -10,18 +8,46 @@ services:
     ports:
       - "8080:8080"
     environment:
-      - SECRET_KEY=test
-      - DEBUG=True
-      - EMAIL_HOST=smtp
-      - EMAIL_PORT=25
-      - EMAIL_USE_TLS=False
+      SECRET_KEY: test
+      DEBUG: "True"
+      EMAIL_HOST: smtp
+      EMAIL_PORT: 25
+      EMAIL_USE_TLS: "False"
+      POSTGRES_DB: todo_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      DB_HOST: db
+      DB_PORT: 5432
     depends_on:
-      - smtp
+      db:
+        condition: service_healthy
+      smtp:
+        condition: service_started
 
   smtp:
     image: rnwood/smtp4dev
     container_name: smtp4dev2
     ports:
-      - "6025:25"   # SMTP
-      - "5001:80"   # Web UI
+      - "6025:25"
+      - "5001:80"
     restart: unless-stopped
+
+  db:
+    image: postgres:15-alpine
+    container_name: postgres2
+    environment:
+      POSTGRES_DB: todo_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d todo_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
