@@ -1,20 +1,38 @@
-name: Django TodoApp-Project Test
+
+name: Django TodoApp CI/CD
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main", "exercise11"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
 
 jobs:
-
   build:
-
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
-    - name: Setup Docker-Compose
-      run: docker compose up -d
-    - name: Run Tests
-      run: docker exec backend2 sh -c "flake8 && pytest ."
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Docker Compose
+        run: docker compose up -d --build
+
+      - name: Run Tests
+        run: docker exec backend2 sh -c "flake8 && pytest ."
+
+      - name: Stop Containers
+        if: always()
+        run: docker compose down
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push'
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Build Staging Environment
+        run: docker compose -f docker-compose-stage.yml build
