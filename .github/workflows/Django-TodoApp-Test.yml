@@ -35,6 +35,18 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      - name: Create Staging Environment File
+        run: |
+          cat > .env.stage << 'EOF'
+          SECRET_KEY=staging-test-secret-key
+          DEBUG=False
+          POSTGRES_DB=todo_db
+          POSTGRES_USER=postgres
+          POSTGRES_PASSWORD=postgres
+          DB_HOST=db
+          DB_PORT=5432
+          EOF
+
       - name: Build and Run Staging
         run: docker compose -f docker-compose-stage.yml up -d --build
 
